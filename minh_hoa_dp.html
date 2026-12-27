@@ -123,61 +123,69 @@
         <div id="view-visual" class="space-y-4">
             <!-- Controls & Legend Bar -->
             <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-col xl:flex-row xl:items-center justify-between gap-4">
-                <button id="btn-finish" class="px-3.5 py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-semibold text-sm transition active:scale-95">
-                    Xem kết quả ngay
-                </button>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button id="btn-play" type="button" class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm shadow-sm transition active:scale-95">
+                        <svg id="icon-play" class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M8 5v14l11-7z"/>
+                        </svg>
+                        <svg id="icon-pause" class="w-4 h-4 hidden" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>
+                        </svg>
+                        <span id="btn-play-text">Chạy tự động</span>
+                    </button>
 
-                <button id="btn-reset" class="px-3.5 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-semibold text-sm transition active:scale-95">
-                    Đặt lại
-                </button>
+                    <button id="btn-prev" type="button" class="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 disabled:opacity-40 text-slate-700 font-semibold text-sm transition active:scale-95">
+                        ← Bước trước
+                    </button>
+
+                    <button id="btn-next" type="button" class="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 disabled:opacity-40 text-slate-700 font-semibold text-sm transition active:scale-95">
+                        Bước tiếp theo →
+                    </button>
+
+                    <button id="btn-finish" type="button" class="px-3.5 py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-semibold text-sm transition active:scale-95">
+                        Xem kết quả ngay
+                    </button>
+
+                    <button id="btn-reset" type="button" class="px-3.5 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-semibold text-sm transition active:scale-95">
+                        Đặt lại
+                    </button>
+                </div>
+
+                <!-- Speed Slider & Step Counter -->
+                <div class="flex flex-wrap items-center gap-4">
+                    <div class="flex items-center gap-2.5 bg-slate-50 px-3.5 py-2 rounded-xl border border-slate-200">
+                        <label for="speed-slider" class="text-xs font-semibold text-slate-600 whitespace-nowrap">Tốc độ:</label>
+                        <input id="speed-slider" type="range" min="1" max="10" value="5" class="w-24 sm:w-28 accent-blue-600 cursor-pointer">
+                        <span id="speed-label" class="text-xs font-bold text-blue-700 w-12 text-right font-mono-code">350ms</span>
+                    </div>
+                    <div class="text-sm font-semibold text-slate-600 bg-slate-100 px-3.5 py-2 rounded-xl">
+                        Bước: <span id="step-counter" class="text-blue-700 font-mono-code font-bold">0 / 60</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Legend -->
+            <div class="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-semibold text-slate-600 px-1">
+                <div class="flex items-center gap-2"><span class="w-3.5 h-3.5 rounded bg-blue-100 border-2 border-blue-600 inline-block"></span>Ô đang tính</div>
+                <div class="flex items-center gap-2"><span class="w-3.5 h-3.5 rounded bg-orange-100 border-2 border-orange-500 inline-block"></span>Ứng viên cột trước</div>
+                <div class="flex items-center gap-2"><span class="w-3.5 h-3.5 rounded bg-yellow-200 border-2 border-yellow-500 inline-block"></span>Ô được chọn (max) / điểm xuất phát</div>
+                <div class="flex items-center gap-2"><span class="w-3.5 h-3.5 rounded bg-green-100 border-2 border-green-600 inline-block"></span>Đường đi tối ưu</div>
             </div>
 
-            <!-- Speed Slider & Step Counter -->
-            <div class="flex flex-wrap items-center gap-4">
-                <div class="flex items-center gap-2.5 bg-slate-50 px-3.5 py-2 rounded-xl border border-slate-200">
-                    <label for="speed-slider" class="text-xs font-semibold text-slate-600 whitespace-nowrap">Tốc độ:</label>
-                    <input id="speed-slider" type="range" min="1" max="10" value="5" class="w-24 sm:w-28 accent-blue-600 cursor-pointer">
-                    <span id="speed-label" class="text-xs font-bold text-blue-700 w-12 text-right font-mono-code">350ms</span>
-                </div>
-                <div class="text-sm font-semibold text-slate-600 bg-slate-100 px-3.5 py-2 rounded-xl">
-                    Bước: <span id="step-counter" class="text-blue-700 font-mono-code font-bold">0 / 60</span>
-                </div>
-            </div>
-        </section>
-
-        <!-- Formula & Explanation Box -->
-        <section id="explanation-card" class="bg-white rounded-2xl shadow-sm border border-blue-200 p-4 flex flex-col md:flex-row md:items-center gap-4">
-            <div class="w-10 h-10 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center shrink-0 font-bold text-lg">
-                ƒ
-            </div>
-            <div class="flex-1 min-w-0">
-                <div id="exp-title" class="text-xs font-bold uppercase tracking-wider text-blue-600 mb-0.5">
-                    Sẵn sàng bắt đầu
-                </div>
-                <div id="exp-formula" class="font-mono-code text-sm sm:text-base font-bold text-slate-800 break-words">
+            <!-- Formula Explanation Panel -->
+            <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-1.5">
+                <h2 id="exp-title" class="text-sm sm:text-base font-extrabold text-slate-900">Sẵn sàng bắt đầu</h2>
+                <div id="exp-formula" class="font-mono-code text-xs sm:text-sm bg-slate-900 text-emerald-300 px-3.5 py-2.5 rounded-xl overflow-x-auto">
                     Nhấn "Chạy tự động" hoặc "Bước tiếp theo" để bắt đầu tính bảng dp[i][j].
                 </div>
-                <div id="exp-note" class="text-xs sm:text-sm text-slate-500 mt-0.5">
-                    Mỗi ô hiển thị giá trị gốc <span class="font-mono-code font-semibold text-slate-700">a[i][j]</span> ở góc trên trái và tổng lớn nhất <span class="font-mono-code font-semibold text-blue-700">dp[i][j]</span> ở chính giữa.
-                </div>
-            </div>
-        </section>
+                <p id="exp-note" class="text-xs sm:text-sm text-slate-600"></p>
+            </section>
 
-        <!-- Matrix Board with SVG Arrow Layer -->
-        <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5">
-            <!-- Legend -->
-            <div class="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-medium text-slate-600 mb-4 pb-3 border-b border-slate-100">
-                <div class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-blue-100 border-2 border-blue-600"></span> Ô đang xét (i, j)</div>
-                <div class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-orange-100 border-2 border-orange-500"></span> Ô ứng viên ở cột j-1</div>
-                <div class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-yellow-200 border-2 border-yellow-500"></span> Ô max được chọn</div>
-                <div class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-emerald-100 border-2 border-emerald-600"></span> Đường đi tối ưu</div>
-                <div class="flex items-center gap-1.5"><span class="text-slate-400 font-bold font-mono-code">X</span> Không đi tới được (-∞)</div>
-            </div>
-
-            <div class="matrix-scroll overflow-x-auto pb-2">
-                <div id="board-wrapper" class="relative inline-block min-w-full">
+            <!-- Matrix Visualization Grid -->
+            <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 overflow-x-auto matrix-scroll">
+                <div id="grid-container" class="relative min-w-[820px]">
                     <!-- Column Headers -->
-                    <div class="grid grid-cols-[48px_repeat(10,minmax(68px,1fr))] gap-2 mb-2 px-1">
+                    <div class="grid grid-cols-[48px_repeat(10,minmax(68px,1fr))] gap-2 mb-2 items-center">
                         <div></div>
                         <div class="text-center text-xs font-bold text-slate-500">Cột 0</div>
                         <div class="text-center text-xs font-bold text-slate-500">Cột 1</div>
@@ -191,78 +199,73 @@
                         <div class="text-center text-xs font-bold text-slate-500">Cột 9</div>
                     </div>
 
-                    <!-- Grid + SVG Overlay -->
-                    <div id="grid-container" class="relative px-1">
-                        <svg id="arrow-layer" xmlns="http://www.w3.org/2000/svg">
-                            <defs>
-                                <marker id="arrowhead-gray" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
-                                    <path d="M0,1 L7,4 L0,7 Z" fill="#94a3b8" />
-                                </marker>
-                                <marker id="arrowhead-gold" markerWidth="9" markerHeight="9" refX="6.5" refY="4.5" orient="auto">
-                                    <path d="M0,1 L8,4.5 L0,8 Z" fill="#d97706" />
-                                </marker>
-                                <marker id="arrowhead-green" markerWidth="9" markerHeight="9" refX="6.5" refY="4.5" orient="auto">
-                                    <path d="M0,1 L8,4.5 L0,8 Z" fill="#16a34a" />
-                                </marker>
-                            </defs>
-                        </svg>
-                        <div id="matrix-rows" class="space-y-2">
-                            <!-- Rows injected by JS -->
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
+                    <!-- Rows injected by JS -->
+                    <div id="matrix-rows" class="space-y-2 relative z-10"></div>
 
-        <!-- Final Result Summary Panel -->
-        <section id="result-panel" class="hidden bg-emerald-50 rounded-2xl border-2 border-emerald-400 p-4 sm:p-5 shadow-sm">
-            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                <div>
-                    <div class="text-xs font-bold uppercase tracking-wider text-emerald-700 mb-1">
-                        Hoàn tất truy vết đường đi tối ưu
-                    </div>
-                    <div class="text-lg sm:text-xl font-extrabold text-emerald-950">
-                        Tổng trọng số lớn nhất: <span id="res-max-sum" class="font-mono-code text-emerald-700 text-2xl">0</span>
-                    </div>
-                    <div id="res-mode-note" class="text-sm text-emerald-800 mt-1"></div>
+                    <!-- SVG Arrow Overlay -->
+                    <svg id="arrow-layer" aria-hidden="true">
+                        <defs>
+                            <marker id="arrowhead-gold" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+                                <polygon points="0 0, 8 3, 0 6" fill="#d97706"/>
+                            </marker>
+                            <marker id="arrowhead-gray" markerWidth="7" markerHeight="5" refX="6" refY="2.5" orient="auto">
+                                <polygon points="0 0, 7 2.5, 0 5" fill="#94a3b8"/>
+                            </marker>
+                            <marker id="arrowhead-green" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+                                <polygon points="0 0, 8 3, 0 6" fill="#16a34a"/>
+                            </marker>
+                        </defs>
+                    </svg>
                 </div>
-                <div class="bg-white/80 rounded-xl p-3 border border-emerald-200 max-w-2xl">
-                    <div class="text-xs font-bold text-emerald-700 mb-1">Tọa độ đường đi (hàng, cột) = giá trị gốc:</div>
-                    <div id="res-path-list" class="font-mono-code text-xs sm:text-sm text-slate-800 flex flex-wrap gap-1.5 items-center"></div>
+            </section>
+
+            <!-- Optimal Result Summary Panel -->
+            <section id="result-panel" class="hidden bg-emerald-50 rounded-2xl border-2 border-emerald-300 p-4 sm:p-5 space-y-3">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                    <div>
+                        <div class="text-xs font-bold uppercase tracking-wider text-emerald-700">Kết quả tối ưu</div>
+                        <h3 class="text-lg sm:text-xl font-extrabold text-emerald-950">
+                            Tổng trọng số lớn nhất: <span id="res-max-sum" class="font-mono-code text-emerald-700">0</span>
+                        </h3>
+                    </div>
                 </div>
-            </div>
-        </section>
+                <p id="res-mode-note" class="text-sm text-emerald-900"></p>
+                <div class="flex flex-wrap items-center gap-1.5 text-xs font-mono-code" id="res-path-list"></div>
+            </section>
+
+            <!-- 3-Step Grade 8 Notes -->
+            <section class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+                    <div class="text-xs font-extrabold uppercase tracking-wider text-blue-600 mb-1">Bước 1 · Cột 0</div>
+                    <p class="text-sm text-slate-700">Chép nguyên giá trị từ ma trận <code class="font-mono-code">a</code> sang bảng <code class="font-mono-code">dp</code> vì ở cột đầu tiên chưa có cột nào phía trước.</p>
+                </div>
+                <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+                    <div class="text-xs font-extrabold uppercase tracking-wider text-amber-600 mb-1">Bước 2 · Từ cột 1 trở đi</div>
+                    <p class="text-sm text-slate-700">Mỗi ô nhìn lại tối đa 3 ô ở cột bên trái (ngang, chéo trên, chéo dưới), chọn <code class="font-mono-code">max()</code> rồi cộng thêm giá trị ô hiện tại.</p>
+                </div>
+                <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+                    <div class="text-xs font-extrabold uppercase tracking-wider text-emerald-600 mb-1">Bước 3 · Đáp án</div>
+                    <p class="text-sm text-slate-700">Lấy số lớn nhất ở cột cuối cùng (<code class="font-mono-code">so_cot - 1</code>) làm trọng số lớn nhất cần tìm.</p>
+                </div>
+            </section>
         </div>
 
         <!-- Tab 2: Code Python (Lớp 8) -->
         <div id="view-python" class="hidden space-y-4">
-            <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-4">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div>
-                        <span class="inline-block px-2.5 py-0.5 text-xs font-bold uppercase tracking-wider bg-emerald-100 text-emerald-700 rounded-full mb-1">
-                            Dành cho học sinh lớp 8
-                        </span>
-                        <h2 class="text-lg font-extrabold text-slate-900">
-                            Code Python — Chỉ tính trọng số lớn nhất (không truy vết)
-                        </h2>
-                        <p class="text-sm text-slate-500">
-                            Hàm <code class="font-mono-code text-slate-700 bg-slate-100 px-1.5 py-0.5 rounded">tong_lon_nhat(a)</code> áp dụng quy hoạch động theo từng cột từ trái sang phải.
-                        </p>
+            <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="px-4 sm:px-5 py-3.5 bg-slate-900 text-white flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex items-center gap-2.5">
+                        <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-xs font-bold font-mono-code">Python 3</span>
+                        <span class="text-sm font-semibold">Hàm <code class="font-mono-code text-amber-300">tong_lon_nhat(a)</code> — Dành cho học sinh lớp 8</span>
                     </div>
-                    <button id="btn-copy-python" type="button" class="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm shadow-sm transition active:scale-95 shrink-0">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <button id="btn-copy-python" type="button" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-white text-xs font-semibold transition active:scale-95">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
                         </svg>
                         <span id="btn-copy-python-text">Sao chép code</span>
                     </button>
                 </div>
-
-                <div class="rounded-xl overflow-hidden border border-slate-800 bg-slate-950">
-                    <div class="flex items-center justify-between px-4 py-2 bg-slate-900 border-b border-slate-800 text-xs text-slate-400 font-mono-code">
-                        <span>tong_lon_nhat.py</span>
-                        <span>Python 3</span>
-                    </div>
-                    <pre class="p-4 overflow-x-auto text-xs sm:text-sm leading-relaxed text-slate-100 font-mono-code"><code id="python-code-block">def tong_lon_nhat(a):
+                <pre class="p-4 sm:p-5 bg-slate-950 text-slate-100 text-xs sm:text-sm font-mono-code overflow-x-auto leading-relaxed"><code id="python-code-block">def tong_lon_nhat(a):
   so_hang = len(a)
   so_cot = len(a[0])
 
@@ -284,7 +287,7 @@
         tot_nhat = max(tot_nhat, dp[i - 1][j - 1])
 
       # Nếu có ô chéo dưới bên trái thì so sánh
-      if i + 1 &lt; so_hang:
+      if i + 1 < so_hang:
         tot_nhat = max(tot_nhat, dp[i + 1][j - 1])
 
       # Cộng thêm giá trị của ô hiện tại
@@ -305,22 +308,21 @@ ma_tran = [
 ]
 
 print("Trọng số lớn nhất:", tong_lon_nhat(ma_tran))</code></pre>
-                </div>
             </section>
 
-            <!-- 3-Step Grade 8 Notes -->
+            <!-- 3-Step Grade 8 Notes inside Python Tab -->
             <section class="grid grid-cols-1 md:grid-cols-3 gap-3">
                 <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
                     <div class="text-xs font-extrabold uppercase tracking-wider text-blue-600 mb-1">Bước 1 · Cột 0</div>
-                    <p class="text-sm text-slate-700">Chép nguyên giá trị từ ma trận <code class="font-mono-code">a</code> sang bảng <code class="font-mono-code">dp</code> vì ở cột đầu tiên chưa có cột nào phía trước.</p>
+                    <p class="text-sm text-slate-700">Chép nguyên từ ma trận <code class="font-mono-code">a</code> sang bảng <code class="font-mono-code">dp</code> vì mọi ô ở cột 0 đều có thể làm điểm bắt đầu.</p>
                 </div>
                 <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
                     <div class="text-xs font-extrabold uppercase tracking-wider text-amber-600 mb-1">Bước 2 · Từ cột 1 trở đi</div>
-                    <p class="text-sm text-slate-700">Mỗi ô nhìn lại tối đa 3 ô ở cột bên trái (ngang, chéo trên, chéo dưới), chọn <code class="font-mono-code">max()</code> rồi cộng thêm giá trị ô hiện tại.</p>
+                    <p class="text-sm text-slate-700">Mỗi ô nhìn lại tối đa 3 ô ở cột bên trái (ngang, chéo trên, chéo dưới), chọn số lớn nhất bằng <code class="font-mono-code">max()</code>, rồi cộng với chính nó.</p>
                 </div>
                 <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
                     <div class="text-xs font-extrabold uppercase tracking-wider text-emerald-600 mb-1">Bước 3 · Đáp án</div>
-                    <p class="text-sm text-slate-700">Lấy số lớn nhất ở cột cuối cùng (<code class="font-mono-code">so_cot - 1</code>) làm trọng số lớn nhất cần tìm.</p>
+                    <p class="text-sm text-slate-700">Lấy số lớn nhất ở <strong>cột cuối cùng</strong> làm kết quả, không cần truy vết.</p>
                 </div>
             </section>
         </div>
