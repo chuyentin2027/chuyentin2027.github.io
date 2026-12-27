@@ -103,26 +103,26 @@
             </div>
         </header>
 
-        <!-- Controls & Legend Bar -->
-        <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-col xl:flex-row xl:items-center justify-between gap-4">
-            <!-- Buttons -->
-            <div class="flex flex-wrap items-center gap-2">
-                <button id="btn-play" class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm shadow-sm transition active:scale-95">
-                    <svg id="icon-play" class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-                    <svg id="icon-pause" class="w-4 h-4 fill-current hidden" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
-                    <span id="btn-play-text">Chạy tự động</span>
-                </button>
+        <!-- Top Tab Bar -->
+        <nav aria-label="Chuyển chế độ xem" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-1.5 flex flex-wrap gap-1.5">
+            <button id="tab-visual" type="button" aria-selected="true" class="flex-1 sm:flex-initial flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold transition-all bg-slate-900 text-white shadow-sm">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h10"/>
+                </svg>
+                Minh họa DP
+            </button>
+            <button id="tab-python" type="button" aria-selected="false" class="flex-1 sm:flex-initial flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold transition-all text-slate-600 hover:bg-slate-100">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/>
+                </svg>
+                Code Python (Lớp 8)
+            </button>
+        </nav>
 
-                <button id="btn-prev" class="flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition active:scale-95 disabled:opacity-40 disabled:pointer-events-none">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
-                    Bước trước
-                </button>
-
-                <button id="btn-next" class="flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition active:scale-95 disabled:opacity-40 disabled:pointer-events-none">
-                    Bước tiếp theo
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
-                </button>
-
+        <!-- Tab 1: Minh họa DP -->
+        <div id="view-visual" class="space-y-4">
+            <!-- Controls & Legend Bar -->
+            <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-col xl:flex-row xl:items-center justify-between gap-4">
                 <button id="btn-finish" class="px-3.5 py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-semibold text-sm transition active:scale-95">
                     Xem kết quả ngay
                 </button>
@@ -232,6 +232,98 @@
                 </div>
             </div>
         </section>
+        </div>
+
+        <!-- Tab 2: Code Python (Lớp 8) -->
+        <div id="view-python" class="hidden space-y-4">
+            <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <span class="inline-block px-2.5 py-0.5 text-xs font-bold uppercase tracking-wider bg-emerald-100 text-emerald-700 rounded-full mb-1">
+                            Dành cho học sinh lớp 8
+                        </span>
+                        <h2 class="text-lg font-extrabold text-slate-900">
+                            Code Python — Chỉ tính trọng số lớn nhất (không truy vết)
+                        </h2>
+                        <p class="text-sm text-slate-500">
+                            Hàm <code class="font-mono-code text-slate-700 bg-slate-100 px-1.5 py-0.5 rounded">tong_lon_nhat(a)</code> áp dụng quy hoạch động theo từng cột từ trái sang phải.
+                        </p>
+                    </div>
+                    <button id="btn-copy-python" type="button" class="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm shadow-sm transition active:scale-95 shrink-0">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+                        </svg>
+                        <span id="btn-copy-python-text">Sao chép code</span>
+                    </button>
+                </div>
+
+                <div class="rounded-xl overflow-hidden border border-slate-800 bg-slate-950">
+                    <div class="flex items-center justify-between px-4 py-2 bg-slate-900 border-b border-slate-800 text-xs text-slate-400 font-mono-code">
+                        <span>tong_lon_nhat.py</span>
+                        <span>Python 3</span>
+                    </div>
+                    <pre class="p-4 overflow-x-auto text-xs sm:text-sm leading-relaxed text-slate-100 font-mono-code"><code id="python-code-block">def tong_lon_nhat(a):
+  so_hang = len(a)
+  so_cot = len(a[0])
+
+  # Tạo bảng dp lưu tổng lớn nhất đi tới được từng ô
+  dp = [[0] * so_cot for _ in range(so_hang)]
+
+  # Bước 1: Cột 0 giữ nguyên giá trị của ma trận
+  for i in range(so_hang):
+    dp[i][0] = a[i][0]
+
+  # Bước 2: Tính lần lượt từ cột 1 đến cột cuối
+  for j in range(1, so_cot):
+    for i in range(so_hang):
+      # Lấy ô ngang bên trái làm mốc
+      tot_nhat = dp[i][j - 1]
+
+      # Nếu có ô chéo trên bên trái thì so sánh
+      if i - 1 >= 0:
+        tot_nhat = max(tot_nhat, dp[i - 1][j - 1])
+
+      # Nếu có ô chéo dưới bên trái thì so sánh
+      if i + 1 &lt; so_hang:
+        tot_nhat = max(tot_nhat, dp[i + 1][j - 1])
+
+      # Cộng thêm giá trị của ô hiện tại
+      dp[i][j] = tot_nhat + a[i][j]
+
+  # Bước 3: Kết quả là số lớn nhất ở cột cuối cùng
+  return max(dp[i][so_cot - 1] for i in range(so_hang))
+
+
+# --- Chạy thử với ma trận 6 x 10 ---
+ma_tran = [
+    [10, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+    [2, 5, 3, 2, 1, 4, 2, 3, 1, 2],
+    [4, 2, 6, 4, 5, 2, 6, 1, 3, 4],
+    [3, 8, 2, 7, 3, 9, 1, 5, 6, 2],
+    [1, 4, 9, 5, 8, 3, 7, 8, 4, 5],
+    [9, 100, 100, 100, 100, 100, 100, 100, 100, 100],
+]
+
+print("Trọng số lớn nhất:", tong_lon_nhat(ma_tran))</code></pre>
+                </div>
+            </section>
+
+            <!-- 3-Step Grade 8 Notes -->
+            <section class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+                    <div class="text-xs font-extrabold uppercase tracking-wider text-blue-600 mb-1">Bước 1 · Cột 0</div>
+                    <p class="text-sm text-slate-700">Chép nguyên giá trị từ ma trận <code class="font-mono-code">a</code> sang bảng <code class="font-mono-code">dp</code> vì ở cột đầu tiên chưa có cột nào phía trước.</p>
+                </div>
+                <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+                    <div class="text-xs font-extrabold uppercase tracking-wider text-amber-600 mb-1">Bước 2 · Từ cột 1 trở đi</div>
+                    <p class="text-sm text-slate-700">Mỗi ô nhìn lại tối đa 3 ô ở cột bên trái (ngang, chéo trên, chéo dưới), chọn <code class="font-mono-code">max()</code> rồi cộng thêm giá trị ô hiện tại.</p>
+                </div>
+                <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+                    <div class="text-xs font-extrabold uppercase tracking-wider text-emerald-600 mb-1">Bước 3 · Đáp án</div>
+                    <p class="text-sm text-slate-700">Lấy số lớn nhất ở cột cuối cùng (<code class="font-mono-code">so_cot - 1</code>) làm trọng số lớn nhất cần tìm.</p>
+                </div>
+            </section>
+        </div>
 
     </div>
 
@@ -284,6 +376,65 @@
         const speedLabel = document.getElementById('speed-label');
         const modeAnyBtn = document.getElementById('mode-any');
         const modeMaxBtn = document.getElementById('mode-max');
+        const tabVisualBtn = document.getElementById('tab-visual');
+        const tabPythonBtn = document.getElementById('tab-python');
+        const viewVisualEl = document.getElementById('view-visual');
+        const viewPythonEl = document.getElementById('view-python');
+        const btnCopyPython = document.getElementById('btn-copy-python');
+        const btnCopyPythonText = document.getElementById('btn-copy-python-text');
+        const pythonCodeBlock = document.getElementById('python-code-block');
+
+        // ===== CHUYỂN TAB MINH HỌA / CODE PYTHON =====
+        function setActiveTab(tab) {
+            const isVisual = tab === 'visual';
+            viewVisualEl.classList.toggle('hidden', !isVisual);
+            viewPythonEl.classList.toggle('hidden', isVisual);
+
+            tabVisualBtn.setAttribute('aria-selected', String(isVisual));
+            tabPythonBtn.setAttribute('aria-selected', String(!isVisual));
+
+            tabVisualBtn.className = isVisual
+                ? 'flex-1 sm:flex-initial flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold transition-all bg-slate-900 text-white shadow-sm'
+                : 'flex-1 sm:flex-initial flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold transition-all text-slate-600 hover:bg-slate-100';
+
+            tabPythonBtn.className = !isVisual
+                ? 'flex-1 sm:flex-initial flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold transition-all bg-slate-900 text-white shadow-sm'
+                : 'flex-1 sm:flex-initial flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold transition-all text-slate-600 hover:bg-slate-100';
+
+            if (isVisual) {
+                // Vẽ lại mũi tên SVG sau khi hiển thị lại khung ma trận
+                requestAnimationFrame(() => render());
+            } else {
+                stopAutoPlay();
+            }
+        }
+
+        tabVisualBtn.addEventListener('click', () => setActiveTab('visual'));
+        tabPythonBtn.addEventListener('click', () => setActiveTab('python'));
+
+        // Sao chép code Python (tương thích iframe bằng execCommand fallback)
+        btnCopyPython.addEventListener('click', () => {
+            const codeText = pythonCodeBlock.textContent || '';
+            let copied = false;
+            try {
+                const textarea = document.createElement('textarea');
+                textarea.value = codeText;
+                textarea.style.position = 'fixed';
+                textarea.style.opacity = '0';
+                document.body.appendChild(textarea);
+                textarea.select();
+                copied = document.execCommand('copy');
+                document.body.removeChild(textarea);
+            } catch (e) {
+                copied = false;
+            }
+            if (copied) {
+                btnCopyPythonText.textContent = 'Đã sao chép!';
+                setTimeout(() => {
+                    btnCopyPythonText.textContent = 'Sao chép code';
+                }, 1800);
+            }
+        });
 
         // ===== TÍNH TOÁN TOÀN BỘ DP TRƯỚC ĐỂ DỄ STEP FORWARD / BACK =====
         function computeFullDP() {
@@ -668,7 +819,9 @@
 
         window.addEventListener('resize', () => {
             // Vẽ lại mũi tên SVG chính xác khi thay đổi kích thước màn hình
-            render();
+            if (!viewVisualEl.classList.contains('hidden')) {
+                render();
+            }
         });
 
         // ===== KHỞI CHẠY LẦN ĐẦU =====
