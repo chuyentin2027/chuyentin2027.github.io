@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Minh họa Quy hoạch động - Đường đi có trọng số lớn nhất (6x10)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f1f5f9;
+        }
+        .font-mono-code {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        .cell-box {
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            z-index: 2;
+        }
+        .cell-current {
+            background-color: #dbeafe !important;
+            border-color: #2563eb !important;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.35);
+            transform: scale(1.05);
+            z-index: 10;
+        }
+        .cell-candidate {
+            background-color: #ffedd5 !important;
+            border-color: #f97316 !important;
+        }
+        .cell-chosen-prev {
+            background-color: #fef08a !important;
+            border-color: #eab308 !important;
+            box-shadow: 0 0 0 2px rgba(234, 179, 8, 0.45);
+            z-index: 5;
+        }
+        .cell-optimal {
+            background-color: #dcfce7 !important;
+            border-color: #16a34a !important;
+            box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.35);
+            z-index: 8;
+        }
+        .cell-optimal-start {
+            background-color: #fef08a !important;
+            border-color: #ca8a04 !important;
+            box-shadow: 0 0 0 3px rgba(202, 138, 4, 0.45);
+            z-index: 9;
+        }
+        #arrow-layer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 6;
+        }
+        /* Custom scrollbar for horizontal overflow on small screens */
+        .matrix-scroll::-webkit-scrollbar {
+            height: 8px;
+        }
+        .matrix-scroll::-webkit-scrollbar-track {
+            background: #e2e8f0;
+            border-radius: 9999px;
+        }
+        .matrix-scroll::-webkit-scrollbar-thumb {
+            background: #94a3b8;
+            border-radius: 9999px;
+        }
+    </style>
+</head>
+<body class="min-h-screen text-slate-800 p-3 sm:p-5 lg:p-6">
+    <!-- Main Container -->
+    <div class="max-w-7xl mx-auto space-y-4">
+        
+        <!-- Header Card -->
+        <header class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+            <div>
+                <div class="flex items-center gap-2 mb-1">
+                    <span class="px-2.5 py-0.5 text-xs font-bold uppercase tracking-wider bg-blue-100 text-blue-700 rounded-full">Quy hoạch động (DP)</span>
+                    <span class="px-2.5 py-0.5 text-xs font-semibold bg-slate-100 text-slate-600 rounded-full">Ma trận 6 × 10</span>
+                </div>
+                <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
+                    Đường đi có trọng số lớn nhất trên ma trận
+                </h1>
+                <p class="text-sm text-slate-500 mt-0.5">
+                    Di chuyển từ <strong>cột 0</strong> sang <strong>cột 9</strong> theo tối đa 3 hướng: chéo lên-phải, ngang-phải, chéo xuống-phải.
+                </p>
+            </div>
+
+            <!-- Mode Selector -->
+            <div class="bg-slate-50 p-1.5 rounded-xl border border-slate-200 flex flex-col sm:flex-row gap-1.5 shrink-0">
+                <button id="mode-any" class="px-3.5 py-2 rounded-lg text-sm font-semibold transition-all bg-blue-600 text-white shadow-sm">
+                    Bất kỳ ô nào ở cột 0
+                </button>
+                <button id="mode-max" class="px-3.5 py-2 rounded-lg text-sm font-semibold transition-all text-slate-600 hover:bg-slate-200">
+                    Ép bắt đầu từ max(cột 0)
+                </button>
+            </div>
+        </header>
+
+        <!-- Controls & Legend Bar -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+            <!-- Buttons -->
+            <div class="flex flex-wrap items-center gap-2">
+                <button id="btn-play" class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm shadow-sm transition active:scale-95">
+                    <svg id="icon-play" class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                    <svg id="icon-pause" class="w-4 h-4 fill-current hidden" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+                    <span id="btn-play-text">Chạy tự động</span>
+                </button>
+
+                <button id="btn-prev" class="flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition active:scale-95 disabled:opacity-40 disabled:pointer-events-none">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+                    Bước trước
+                </button>
+
+                <button id="btn-next" class="flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition active:scale-95 disabled:opacity-40 disabled:pointer-events-none">
+                    Bước tiếp theo
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+                </button>
+
+                <button id="btn-finish" class="px-3.5 py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-semibold text-sm transition active:scale-95">
+                    Xem kết quả ngay
+                </button>
+
+                <button id="btn-reset" class="px-3.5 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-semibold text-sm transition active:scale-95">
+                    Đặt lại
+                </button>
+            </div>
+
+            <!-- Speed Slider & Step Counter -->
+            <div class="flex flex-wrap items-center gap-4">
+                <div class="flex items-center gap-2.5 bg-slate-50 px-3.5 py-2 rounded-xl border border-slate-200">
+                    <label for="speed-slider" class="text-xs font-semibold text-slate-600 whitespace-nowrap">Tốc độ:</label>
+                    <input id="speed-slider" type="range" min="1" max="10" value="5" class="w-24 sm:w-28 accent-blue-600 cursor-pointer">
+                    <span id="speed-label" class="text-xs font-bold text-blue-700 w-12 text-right font-mono-code">350ms</span>
+                </div>
+                <div class="text-sm font-semibold text-slate-600 bg-slate-100 px-3.5 py-2 rounded-xl">
+                    Bước: <span id="step-counter" class="text-blue-700 font-mono-code font-bold">0 / 60</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Formula & Explanation Box -->
+        <section id="explanation-card" class="bg-white rounded-2xl shadow-sm border border-blue-200 p-4 flex flex-col md:flex-row md:items-center gap-4">
+            <div class="w-10 h-10 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center shrink-0 font-bold text-lg">
+                ƒ
+            </div>
+            <div class="flex-1 min-w-0">
+                <div id="exp-title" class="text-xs font-bold uppercase tracking-wider text-blue-600 mb-0.5">
+                    Sẵn sàng bắt đầu
+                </div>
+                <div id="exp-formula" class="font-mono-code text-sm sm:text-base font-bold text-slate-800 break-words">
+                    Nhấn "Chạy tự động" hoặc "Bước tiếp theo" để bắt đầu tính bảng dp[i][j].
+                </div>
+                <div id="exp-note" class="text-xs sm:text-sm text-slate-500 mt-0.5">
+                    Mỗi ô hiển thị giá trị gốc <span class="font-mono-code font-semibold text-slate-700">a[i][j]</span> ở góc trên trái và tổng lớn nhất <span class="font-mono-code font-semibold text-blue-700">dp[i][j]</span> ở chính giữa.
+                </div>
+            </div>
+        </section>
+
+        <!-- Matrix Board with SVG Arrow Layer -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5">
+            <!-- Legend -->
+            <div class="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-medium text-slate-600 mb-4 pb-3 border-b border-slate-100">
+                <div class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-blue-100 border-2 border-blue-600"></span> Ô đang xét (i, j)</div>
+                <div class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-orange-100 border-2 border-orange-500"></span> Ô ứng viên ở cột j-1</div>
+                <div class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-yellow-200 border-2 border-yellow-500"></span> Ô max được chọn</div>
+                <div class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-emerald-100 border-2 border-emerald-600"></span> Đường đi tối ưu</div>
+                <div class="flex items-center gap-1.5"><span class="text-slate-400 font-bold font-mono-code">X</span> Không đi tới được (-∞)</div>
+            </div>
+
+            <div class="matrix-scroll overflow-x-auto pb-2">
+                <div id="board-wrapper" class="relative inline-block min-w-full">
+                    <!-- Column Headers -->
+                    <div class="grid grid-cols-[48px_repeat(10,minmax(68px,1fr))] gap-2 mb-2 px-1">
+                        <div></div>
+                        <div class="text-center text-xs font-bold text-slate-500">Cột 0</div>
+                        <div class="text-center text-xs font-bold text-slate-500">Cột 1</div>
+                        <div class="text-center text-xs font-bold text-slate-500">Cột 2</div>
+                        <div class="text-center text-xs font-bold text-slate-500">Cột 3</div>
+                        <div class="text-center text-xs font-bold text-slate-500">Cột 4</div>
+                        <div class="text-center text-xs font-bold text-slate-500">Cột 5</div>
+                        <div class="text-center text-xs font-bold text-slate-500">Cột 6</div>
+                        <div class="text-center text-xs font-bold text-slate-500">Cột 7</div>
+                        <div class="text-center text-xs font-bold text-slate-500">Cột 8</div>
+                        <div class="text-center text-xs font-bold text-slate-500">Cột 9</div>
+                    </div>
+
+                    <!-- Grid + SVG Overlay -->
+                    <div id="grid-container" class="relative px-1">
+                        <svg id="arrow-layer" xmlns="http://www.w3.org/2000/svg">
+                            <defs>
+                                <marker id="arrowhead-gray" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+                                    <path d="M0,1 L7,4 L0,7 Z" fill="#94a3b8" />
+                                </marker>
+                                <marker id="arrowhead-gold" markerWidth="9" markerHeight="9" refX="6.5" refY="4.5" orient="auto">
+                                    <path d="M0,1 L8,4.5 L0,8 Z" fill="#d97706" />
+                                </marker>
+                                <marker id="arrowhead-green" markerWidth="9" markerHeight="9" refX="6.5" refY="4.5" orient="auto">
+                                    <path d="M0,1 L8,4.5 L0,8 Z" fill="#16a34a" />
+                                </marker>
+                            </defs>
+                        </svg>
+                        <div id="matrix-rows" class="space-y-2">
+                            <!-- Rows injected by JS -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Final Result Summary Panel -->
+        <section id="result-panel" class="hidden bg-emerald-50 rounded-2xl border-2 border-emerald-400 p-4 sm:p-5 shadow-sm">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                    <div class="text-xs font-bold uppercase tracking-wider text-emerald-700 mb-1">
+                        Hoàn tất truy vết đường đi tối ưu
+                    </div>
+                    <div class="text-lg sm:text-xl font-extrabold text-emerald-950">
+                        Tổng trọng số lớn nhất: <span id="res-max-sum" class="font-mono-code text-emerald-700 text-2xl">0</span>
+                    </div>
+                    <div id="res-mode-note" class="text-sm text-emerald-800 mt-1"></div>
+                </div>
+                <div class="bg-white/80 rounded-xl p-3 border border-emerald-200 max-w-2xl">
+                    <div class="text-xs font-bold text-emerald-700 mb-1">Tọa độ đường đi (hàng, cột) = giá trị gốc:</div>
+                    <div id="res-path-list" class="font-mono-code text-xs sm:text-sm text-slate-800 flex flex-wrap gap-1.5 items-center"></div>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <script>
+        // ===== DỮ LIỆU MA TRẬN 6 x 10 MẶC ĐỊNH =====
+        const MATRIX = [
+            [10,  1,  1,  1,  1,  1,  1,  1,  1,  1],
+            [ 2,  5,  3,  2,  1,  4,  2,  3,  1,  2],
+            [ 4,  2,  6,  4,  5,  2,  6,  1,  3,  4],
+            [ 3,  8,  2,  7,  3,  9,  1,  5,  6,  2],
+            [ 1,  4,  9,  5,  8,  3,  7,  8,  4,  5],
+            [ 9, 100, 100, 100, 100, 100, 100, 100, 100, 100]
+        ];
+
+        const ROWS = MATRIX.length;      // 6
+        const COLS = MATRIX[0].length;   // 10
+        const TOTAL_STEPS = ROWS * COLS; // 60
+        const NEG_INF = -1e15;
+
+        // ===== TRẠNG THÁI ỨNG DỤNG =====
+        let initMode = 'any'; // 'any' | 'max'
+        let currentStep = 0;  // 0..TOTAL_STEPS (0 = chưa tính ô nào)
+        let timer = null;
+        let dp = [];
+        let parent = [];
+        let optimalPath = [];
+        let stepMeta = [];    // Lưu thông tin giải thích cho từng bước
+
+        // ===== THAM CHIẾU DOM =====
+        const matrixRowsEl = document.getElementById('matrix-rows');
+        const arrowLayerEl = document.getElementById('arrow-layer');
+        const stepCounterEl = document.getElementById('step-counter');
+        const expTitleEl = document.getElementById('exp-title');
+        const expFormulaEl = document.getElementById('exp-formula');
+        const expNoteEl = document.getElementById('exp-note');
+        const resultPanelEl = document.getElementById('result-panel');
+        const resMaxSumEl = document.getElementById('res-max-sum');
+        const resModeNoteEl = document.getElementById('res-mode-note');
+        const resPathListEl = document.getElementById('res-path-list');
+
+        const btnPlay = document.getElementById('btn-play');
+        const btnPlayText = document.getElementById('btn-play-text');
+        const iconPlay = document.getElementById('icon-play');
+        const iconPause = document.getElementById('icon-pause');
+        const btnPrev = document.getElementById('btn-prev');
+        const btnNext = document.getElementById('btn-next');
+        const btnFinish = document.getElementById('btn-finish');
+        const btnReset = document.getElementById('btn-reset');
+        const speedSlider = document.getElementById('speed-slider');
+        const speedLabel = document.getElementById('speed-label');
+        const modeAnyBtn = document.getElementById('mode-any');
+        const modeMaxBtn = document.getElementById('mode-max');
+
+        // ===== TÍNH TOÁN TOÀN BỘ DP TRƯỚC ĐỂ DỄ STEP FORWARD / BACK =====
+        function computeFullDP() {
+            dp = Array.from({ length: ROWS }, () => Array(COLS).fill(NEG_INF));
+            parent = Array.from({ length: ROWS }, () => Array(COLS).fill(-1));
+            stepMeta = [];
+
+            const maxCol0 = Math.max(...MATRIX.map(row => row[0]));
+
+            for (let j = 0; j < COLS; j++) {
+                for (let i = 0; i < ROWS; i++) {
+                    if (j === 0) {
+                        if (initMode === 'any' || MATRIX[i][0] === maxCol0) {
+                            dp[i][0] = MATRIX[i][0];
+                            stepMeta.push({
+                                i, j,
+                                title: `Khởi tạo cột 0 — Ô (${i}, 0)`,
+                                formula: `dp[${i}][0] = a[${i}][0] = ${MATRIX[i][0]}`,
+                                note: initMode === 'any'
+                                    ? 'Chế độ "Bất kỳ ô nào ở cột 0": mọi ô cột 0 đều có thể là điểm xuất phát.'
+                                    : `Chế độ "Ép bắt đầu từ max(cột 0)": ô (${i}, 0) đạt giá trị lớn nhất cột 0 (${maxCol0}).`,
+                                candidates: [],
+                                chosenRow: -1,
+                                val: dp[i][0]
+                            });
+                        } else {
+                            dp[i][0] = NEG_INF;
+                            stepMeta.push({
+                                i, j,
+                                title: `Khởi tạo cột 0 — Ô (${i}, 0)`,
+                                formula: `dp[${i}][0] = -∞ (X)`,
+                                note: `Bị loại vì a[${i}][0] = ${MATRIX[i][0]} nhỏ hơn max(cột 0) = ${maxCol0}.`,
+                                candidates: [],
+                                chosenRow: -1,
+                                val: NEG_INF
+                            });
+                        }
+                    } else {
+                        const candRows = [];
+                        if (i > 0) candRows.push(i - 1);
+                        candRows.push(i);
+                        if (i < ROWS - 1) candRows.push(i + 1);
+
+                        let bestVal = NEG_INF;
+                        let bestRow = -1;
+
+                        const candTextParts = candRows.map(r => {
+                            const v = dp[r][j - 1];
+                            if (v > bestVal) {
+                                bestVal = v;
+                                bestRow = r;
+                            }
+                            return `dp[${r}][${j - 1}]`;
+                        });
+
+                        const candValParts = candRows.map(r => dp[r][j - 1] === NEG_INF ? '-∞' : dp[r][j - 1]);
+
+                        if (bestVal !== NEG_INF) {
+                            dp[i][j] = MATRIX[i][j] + bestVal;
+                            parent[i][j] = bestRow;
+                            stepMeta.push({
+                                i, j,
+                                title: `Xét ô (${i}, ${j}) — Cột ${j}`,
+                                formula: `dp[${i}][${j}] = a[${i}][${j}] + max(${candTextParts.join(', ')}) = ${MATRIX[i][j]} + max(${candValParts.join(', ')}) = ${dp[i][j]}`,
+                                note: `Chọn ô (${bestRow}, ${j - 1}) có giá trị dp lớn nhất là ${bestVal}.`,
+                                candidates: candRows,
+                                chosenRow: bestRow,
+                                val: dp[i][j]
+                            });
+                        } else {
+                            dp[i][j] = NEG_INF;
+                            stepMeta.push({
+                                i, j,
+                                title: `Xét ô (${i}, ${j}) — Cột ${j}`,
+                                formula: `dp[${i}][${j}] = -∞ (X)`,
+                                note: `Không có ô nào ở cột ${j - 1} đi tới được ô (${i}, ${j}).`,
+                                candidates: candRows,
+                                chosenRow: -1,
+                                val: NEG_INF
+                            });
+                        }
+                    }
+                }
+            }
+
+            // Truy vết đường đi tối ưu từ cột cuối (COLS - 1) về cột 0
+            let endRow = 0;
+            for (let i = 1; i < ROWS; i++) {
+                if (dp[i][COLS - 1] > dp[endRow][COLS - 1]) {
+                    endRow = i;
+                }
+            }
+
+            optimalPath = [];
+            let r = endRow;
+            for (let j = COLS - 1; j >= 0; j--) {
+                optimalPath.push({ r, c: j, val: MATRIX[r][j], dpVal: dp[r][j] });
+                r = parent[r][j];
+            }
+            optimalPath.reverse();
+        }
+
+        // ===== XÂY DỰNG LƯỚI Ô MA TRẬN =====
+        function buildGrid() {
+            matrixRowsEl.innerHTML = '';
+            for (let i = 0; i < ROWS; i++) {
+                const rowDiv = document.createElement('div');
+                rowDiv.className = 'grid grid-cols-[48px_repeat(10,minmax(68px,1fr))] gap-2 items-center';
+
+                // Nhãn hàng
+                const labelDiv = document.createElement('div');
+                labelDiv.className = 'text-xs font-bold text-slate-500 text-right pr-2';
+                labelDiv.textContent = `Hàng ${i}`;
+                rowDiv.appendChild(labelDiv);
+
+                for (let j = 0; j < COLS; j++) {
+                    const cell = document.createElement('div');
+                    cell.id = `cell-${i}-${j}`;
+                    cell.className = 'cell-box h-16 rounded-xl border-2 border-slate-200 bg-slate-50 flex flex-col justify-between p-1.5 select-none';
+
+                    const topRow = document.createElement('div');
+                    topRow.className = 'flex items-center justify-between text-[11px] leading-none';
+
+                    const origVal = document.createElement('span');
+                    origVal.className = 'font-mono-code font-bold text-slate-500';
+                    origVal.textContent = MATRIX[i][j];
+                    topRow.appendChild(origVal);
+
+                    const coord = document.createElement('span');
+                    coord.className = 'text-[9px] text-slate-400 font-mono-code';
+                    coord.textContent = `${i},${j}`;
+                    topRow.appendChild(coord);
+
+                    const dpVal = document.createElement('div');
+                    dpVal.id = `dp-val-${i}-${j}`;
+                    dpVal.className = 'font-mono-code text-base sm:text-lg font-extrabold text-center text-slate-800 pb-0.5';
+                    dpVal.textContent = '—';
+
+                    cell.appendChild(topRow);
+                    cell.appendChild(dpVal);
+                    rowDiv.appendChild(cell);
+                }
+
+                matrixRowsEl.appendChild(rowDiv);
+            }
+        }
+
+        // ===== VẼ MŨI TÊN SVG GIỮA 2 Ô =====
+        function getCellCenterRelative(r, c) {
+            const containerRect = document.getElementById('grid-container').getBoundingClientRect();
+            const cellRect = document.getElementById(`cell-${r}-${c}`).getBoundingClientRect();
+            return {
+                left: cellRect.left - containerRect.left,
+                right: cellRect.right - containerRect.left,
+                cy: cellRect.top - containerRect.top + cellRect.height / 2
+            };
+        }
+
+        function clearArrows() {
+            const defs = arrowLayerEl.querySelector('defs');
+            arrowLayerEl.innerHTML = '';
+            if (defs) arrowLayerEl.appendChild(defs);
+        }
+
+        function drawArrow(r1, c1, r2, c2, color, width, markerId, dashed = false) {
+            const p1 = getCellCenterRelative(r1, c1);
+            const p2 = getCellCenterRelative(r2, c2);
+
+            const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+            line.setAttribute('x1', p1.right + 1);
+            line.setAttribute('y1', p1.cy);
+            line.setAttribute('x2', p2.left - 3);
+            line.setAttribute('y2', p2.cy);
+            line.setAttribute('stroke', color);
+            line.setAttribute('stroke-width', width);
+            line.setAttribute('stroke-linecap', 'round');
+            if (dashed) {
+                line.setAttribute('stroke-dasharray', '5,4');
+            }
+            line.setAttribute('marker-end', `url(#${markerId})`);
+            arrowLayerEl.appendChild(line);
+        }
+
+        // ===== CẬP NHẬT GIAO DIỆN THEO currentStep =====
+        function render() {
+            // Reset CSS classes cho toàn bộ ô
+            for (let i = 0; i < ROWS; i++) {
+                for (let j = 0; j < COLS; j++) {
+                    const cell = document.getElementById(`cell-${i}-${j}`);
+                    cell.classList.remove('cell-current', 'cell-candidate', 'cell-chosen-prev', 'cell-optimal', 'cell-optimal-start');
+                    const dpValEl = document.getElementById(`dp-val-${i}-${j}`);
+                    dpValEl.textContent = '—';
+                    dpValEl.className = 'font-mono-code text-base sm:text-lg font-extrabold text-center text-slate-300 pb-0.5';
+                }
+            }
+            clearArrows();
+
+            // Hiển thị các giá trị dp đã được tính từ step 0 đến currentStep - 1
+            for (let s = 0; s < currentStep; s++) {
+                const m = stepMeta[s];
+                const dpValEl = document.getElementById(`dp-val-${m.i}-${m.j}`);
+                if (m.val === NEG_INF) {
+                    dpValEl.textContent = 'X';
+                    dpValEl.className = 'font-mono-code text-base sm:text-lg font-bold text-center text-slate-400 pb-0.5';
+                } else {
+                    dpValEl.textContent = m.val;
+                    dpValEl.className = 'font-mono-code text-base sm:text-lg font-extrabold text-center text-blue-700 pb-0.5';
+                }
+            }
+
+            // Cập nhật số bước và nút
+            stepCounterEl.textContent = `${currentStep} / ${TOTAL_STEPS}`;
+            btnPrev.disabled = currentStep === 0;
+            btnNext.disabled = currentStep === TOTAL_STEPS;
+
+            // Trạng thái chưa chạy
+            if (currentStep === 0) {
+                expTitleEl.textContent = 'Sẵn sàng bắt đầu';
+                expFormulaEl.textContent = 'Nhấn "Chạy tự động" hoặc "Bước tiếp theo" để bắt đầu tính bảng dp[i][j].';
+                expNoteEl.textContent = initMode === 'any'
+                    ? 'Đang chọn chế độ: Bắt đầu từ BẤT KỲ ô nào ở cột 0.'
+                    : 'Đang chọn chế độ: Ép bắt đầu từ ô có giá trị lớn nhất ở cột 0 (ô (0,0) = 10).';
+                resultPanelEl.classList.add('hidden');
+                return;
+            }
+
+            // Đang xét bước hiện tại
+            const active = stepMeta[currentStep - 1];
+            const activeCell = document.getElementById(`cell-${active.i}-${active.j}`);
+            activeCell.classList.add('cell-current');
+
+            expTitleEl.textContent = active.title;
+            expFormulaEl.textContent = active.formula;
+            expNoteEl.textContent = active.note;
+
+            // Vẽ mũi tên và highlight các ô ứng viên ở cột j - 1
+            if (currentStep < TOTAL_STEPS || !resultPanelEl.classList.contains('force-done')) {
+                active.candidates.forEach(r => {
+                    const candCell = document.getElementById(`cell-${r}-${active.j - 1}`);
+                    if (r === active.chosenRow) {
+                        candCell.classList.add('cell-chosen-prev');
+                        drawArrow(r, active.j - 1, active.i, active.j, '#d97706', 3.5, 'arrowhead-gold', false);
+                    } else {
+                        candCell.classList.add('cell-candidate');
+                        drawArrow(r, active.j - 1, active.i, active.j, '#94a3b8', 2, 'arrowhead-gray', true);
+                    }
+                });
+            }
+
+            // Khi hoàn thành tất cả các bước -> truy vết và highlight đường đi tối ưu
+            if (currentStep === TOTAL_STEPS) {
+                stopAutoPlay();
+                clearArrows();
+
+                optimalPath.forEach((node, idx) => {
+                    const cell = document.getElementById(`cell-${node.r}-${node.c}`);
+                    cell.classList.remove('cell-current');
+                    if (idx === 0) {
+                        cell.classList.add('cell-optimal-start');
+                    } else {
+                        cell.classList.add('cell-optimal');
+                        const prev = optimalPath[idx - 1];
+                        drawArrow(prev.r, prev.c, node.r, node.c, '#16a34a', 4, 'arrowhead-green', false);
+                    }
+                    const dpValEl = document.getElementById(`dp-val-${node.r}-${node.c}`);
+                    dpValEl.className = 'font-mono-code text-base sm:text-lg font-extrabold text-center text-emerald-800 pb-0.5';
+                });
+
+                const maxSum = optimalPath[optimalPath.length - 1].dpVal;
+                resMaxSumEl.textContent = maxSum;
+                resModeNoteEl.textContent = initMode === 'any'
+                    ? `Nhận xét: Đường đi tối ưu bắt đầu từ (${optimalPath[0].r}, 0) có giá trị ${optimalPath[0].val} (nhỏ hơn 10 ở ô (0,0)), nhưng ăn được chuỗi số 100!`
+                    : `Đường đi bị ép bắt đầu từ max(cột 0) tại ô (${optimalPath[0].r}, 0) có giá trị ${optimalPath[0].val}.`;
+
+                resPathListEl.innerHTML = optimalPath.map((node, idx) => {
+                    const badge = `<span class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-900 font-semibold border border-emerald-300">(${node.r},${node.c})=${node.val}</span>`;
+                    return idx < optimalPath.length - 1 ? badge + '<span class="text-emerald-600 font-bold">→</span>' : badge;
+                }).join('');
+
+                resultPanelEl.classList.remove('hidden');
+            } else {
+                resultPanelEl.classList.add('hidden');
+            }
+        }
+
+        // ===== ĐIỀU KHIỂN ANIMATION =====
+        function getDelayMs() {
+            const val = Number(speedSlider.value); // 1..10
+            // 1 = chậm nhất (900ms), 10 = nhanh nhất (80ms)
+            return Math.round(980 - val * 90);
+        }
+
+        function updateSpeedLabel() {
+            speedLabel.textContent = `${getDelayMs()}ms`;
+            if (timer) {
+                stopAutoPlay();
+                startAutoPlay();
+            }
+        }
+
+        function startAutoPlay() {
+            if (currentStep >= TOTAL_STEPS) {
+                currentStep = 0;
+            }
+            iconPlay.classList.add('hidden');
+            iconPause.classList.remove('hidden');
+            btnPlayText.textContent = 'Tạm dừng';
+            timer = setInterval(() => {
+                if (currentStep < TOTAL_STEPS) {
+                    currentStep++;
+                    render();
+                } else {
+                    stopAutoPlay();
+                }
+            }, getDelayMs());
+        }
+
+        function stopAutoPlay() {
+            if (timer) {
+                clearInterval(timer);
+                timer = null;
+            }
+            iconPlay.classList.remove('hidden');
+            iconPause.classList.add('hidden');
+            btnPlayText.textContent = 'Chạy tự động';
+        }
+
+        // ===== GẮN SỰ KIỆN =====
+        btnPlay.addEventListener('click', () => {
+            if (timer) stopAutoPlay();
+            else startAutoPlay();
+        });
+
+        btnNext.addEventListener('click', () => {
+            stopAutoPlay();
+            if (currentStep < TOTAL_STEPS) {
+                currentStep++;
+                render();
+            }
+        });
+
+        btnPrev.addEventListener('click', () => {
+            stopAutoPlay();
+            if (currentStep > 0) {
+                currentStep--;
+                render();
+            }
+        });
+
+        btnFinish.addEventListener('click', () => {
+            stopAutoPlay();
+            currentStep = TOTAL_STEPS;
+            render();
+        });
+
+        btnReset.addEventListener('click', () => {
+            stopAutoPlay();
+            currentStep = 0;
+            render();
+        });
+
+        speedSlider.addEventListener('input', updateSpeedLabel);
+
+        function setMode(newMode) {
+            if (initMode === newMode) return;
+            stopAutoPlay();
+            initMode = newMode;
+            if (initMode === 'any') {
+                modeAnyBtn.className = 'px-3.5 py-2 rounded-lg text-sm font-semibold transition-all bg-blue-600 text-white shadow-sm';
+                modeMaxBtn.className = 'px-3.5 py-2 rounded-lg text-sm font-semibold transition-all text-slate-600 hover:bg-slate-200';
+            } else {
+                modeMaxBtn.className = 'px-3.5 py-2 rounded-lg text-sm font-semibold transition-all bg-blue-600 text-white shadow-sm';
+                modeAnyBtn.className = 'px-3.5 py-2 rounded-lg text-sm font-semibold transition-all text-slate-600 hover:bg-slate-200';
+            }
+            currentStep = 0;
+            computeFullDP();
+            render();
+        }
+
+        modeAnyBtn.addEventListener('click', () => setMode('any'));
+        modeMaxBtn.addEventListener('click', () => setMode('max'));
+
+        window.addEventListener('resize', () => {
+            // Vẽ lại mũi tên SVG chính xác khi thay đổi kích thước màn hình
+            render();
+        });
+
+        // ===== KHỞI CHẠY LẦN ĐẦU =====
+        computeFullDP();
+        buildGrid();
+        updateSpeedLabel();
+        render();
+    </script>
+</body>
+</html>
